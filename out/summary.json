@@ -1,0 +1,787 @@
+{
+ "time_vn": "2026-12-19 21:30",
+ "source": "OKX BTC-USDT-SWAP",
+ "data_updated_utc": "2026-12-19T14:30:26Z",
+ "flow_updated_utc": "2026-12-19T14:30:26Z",
+ "price": 47220.1,
+ "d1_trend": "down",
+ "d1_last_event": {
+  "type": "BOS",
+  "dir": "down",
+  "level": 45610.7,
+  "from": 291,
+  "to": 295
+ },
+ "d1_leg": [
+  42466.4,
+  48733.5
+ ],
+ "equilibrium": 45599.9,
+ "premium_discount": "premium",
+ "h1_trend": "up",
+ "h1_last_events": [
+  {
+   "type": "BOS",
+   "dir": "down",
+   "level": 44321.0,
+   "from": 263,
+   "to": 273
+  },
+  {
+   "type": "CHoCH",
+   "dir": "up",
+   "level": 45100.0,
+   "from": 267,
+   "to": 276
+  },
+  {
+   "type": "BOS",
+   "dir": "up",
+   "level": 46000.0,
+   "from": 277,
+   "to": 282
+  }
+ ],
+ "killzone_now": "New York KZ",
+ "mtf": [
+  {
+   "tf": "D1",
+   "trend": "down",
+   "last_event": "BOS ↓ 45,611 (15/12 07:00)",
+   "range": [
+    42466.4,
+    48733.5
+   ],
+   "pos_pct": 76.0,
+   "pd": "premium",
+   "ema_stack": "down",
+   "ema20": 49321.1,
+   "ema50": 57899.8,
+   "rsi14": 38.2
+  },
+  {
+   "tf": "H4",
+   "trend": "up",
+   "last_event": "CHoCH ↑ 46,485 (19/12 07:00)",
+   "range": [
+    42466.4,
+    48733.5
+   ],
+   "pos_pct": 76.0,
+   "pd": "premium",
+   "ema_stack": "mixed",
+   "ema20": 45872.1,
+   "ema50": 46315.9,
+   "rsi14": 61.9
+  },
+  {
+   "tf": "H1",
+   "trend": "up",
+   "last_event": "BOS ↑ 46,000 (19/12 04:00)",
+   "range": [
+    43806.0,
+    47470.0
+   ],
+   "pos_pct": 93.0,
+   "pd": "premium",
+   "ema_stack": "up",
+   "ema20": 46696.3,
+   "ema50": 46010.5,
+   "rsi14": 67.1
+  },
+  {
+   "tf": "M15",
+   "trend": "up",
+   "last_event": "CHoCH ↑ 47,077 (19/12 17:45)",
+   "range": [
+    46833.3,
+    47355.7
+   ],
+   "pos_pct": 74.0,
+   "pd": "premium",
+   "ema_stack": "up",
+   "ema20": 47168.5,
+   "ema50": 46932.3,
+   "rsi14": 56.6
+  },
+  {
+   "tf": "M5",
+   "trend": "up",
+   "last_event": "CHoCH ↑ 47,223 (19/12 20:00)",
+   "range": [
+    47000.0,
+    47355.7
+   ],
+   "pos_pct": 62.0,
+   "pd": "premium",
+   "ema_stack": "mixed",
+   "ema20": 47232.3,
+   "ema50": 47181.5,
+   "rsi14": 50.0
+  }
+ ],
+ "mtf_alignment": "1/5",
+ "liquidity": [
+  {
+   "name": "PDH",
+   "price": 46216.1,
+   "side": "H",
+   "swept": true
+  },
+  {
+   "name": "PDL",
+   "price": 43806.0,
+   "side": "L",
+   "swept": false
+  },
+  {
+   "name": "PWH",
+   "price": 51126.6,
+   "side": "H",
+   "swept": false
+  },
+  {
+   "name": "PWL",
+   "price": 42917.3,
+   "side": "L",
+   "swept": true
+  },
+  {
+   "name": "Á H",
+   "price": 47273.2,
+   "side": "H",
+   "swept": true
+  },
+  {
+   "name": "Á L",
+   "price": 45690.0,
+   "side": "L",
+   "swept": false
+  },
+  {
+   "name": "London H",
+   "price": 47470.0,
+   "side": "H",
+   "swept": false
+  },
+  {
+   "name": "London L",
+   "price": 46833.3,
+   "side": "L",
+   "swept": false
+  }
+ ],
+ "eqh": [
+  48163.2,
+  47470.0,
+  48168.1
+ ],
+ "eql": [],
+ "key_volume_h1": {
+  "i": 275,
+  "top": 45518.5,
+  "bot": 43983.1,
+  "vol": 22531.358,
+  "kind": "đẩy giá tăng",
+  "broken": false,
+  "time_vn": "18/12 21:00"
+ },
+ "key_volume_h4": {
+  "i": 240,
+  "top": 51126.6,
+  "bot": 49099.7,
+  "vol": 58227.4837,
+  "kind": "absorption (râu dài)",
+  "broken": true,
+  "time_vn": "09/12 23:00"
+ },
+ "fib_h1": {
+  "dir": "up",
+  "from_i": 274,
+  "to_i": 293,
+  "levels": {
+   "0": 47470.0,
+   "0.5": 45638.0,
+   "0.618": 45205.648,
+   "0.705": 44886.88,
+   "0.79": 44575.44,
+   "1": 43806.0
+  },
+  "ote": [
+   44575.44,
+   45205.648
+  ]
+ },
+ "zones": [
+  {
+   "src": "OB",
+   "dir": "down",
+   "bot": 47223.0,
+   "top": 47464.6,
+   "mid": 47343.8,
+   "i": 170,
+   "score_auto": 5,
+   "why": [
+    "đúng hướng D1 + premium",
+    "OB H1",
+    "sau quét Á H"
+   ],
+   "extra_confluence": [
+    "NY 08:30 open"
+   ],
+   "dist_pct": 0.26
+  },
+  {
+   "src": "OB",
+   "dir": "down",
+   "bot": 47540.0,
+   "top": 48000.0,
+   "mid": 47770.0,
+   "i": 165,
+   "score_auto": 3,
+   "why": [
+    "đúng hướng D1 + premium",
+    "OB H1"
+   ],
+   "extra_confluence": [
+    "Mở cửa tuần"
+   ],
+   "dist_pct": 1.16
+  }
+ ],
+ "vwap": {
+  "day": 46917.4,
+  "week": 45214.7,
+  "anchored_d1_leg": {
+   "anchor_vn": "13/12",
+   "value": 45436.7,
+   "base": "H1"
+  }
+ },
+ "volume_profile": {
+  "H1_5d": {
+   "poc": 45146.9,
+   "vah": 45968.9,
+   "val": 43824.5,
+   "hvn": [
+    44503.6,
+    44861.0,
+    45146.9,
+    45575.8
+   ],
+   "lvn": [
+    43145.5,
+    43502.9,
+    46505.0
+   ]
+  },
+  "M15_24h": {
+   "poc": 46952.2,
+   "vah": 47470.0,
+   "val": 45546.7
+  }
+ },
+ "rsi_divergence": {
+  "H1": [
+   {
+    "type": "bearish",
+    "text": "giá HH nhưng RSI LH (phân kỳ giảm)",
+    "i": [
+     286,
+     293
+    ],
+    "price": [
+     47273.2,
+     47470.0
+    ]
+   }
+  ],
+  "M15": []
+ },
+ "smt": {
+  "H1": [
+   {
+    "type": "bullish",
+    "text": "BTC đáy thấp hơn, ETH giữ đáy (SMT tăng)",
+    "i": [
+     263,
+     274
+    ]
+   }
+  ],
+  "M15": []
+ },
+ "vsa": {
+  "H1": [
+   {
+    "i": 252,
+    "time_vn": "17/12 22:00",
+    "price": 45514.6,
+    "x_sma": 2.4,
+    "kind": "hấp thụ bán (râu dưới dài)",
+    "bias": 1,
+    "tag": "stopping volume tại đáy"
+   },
+   {
+    "i": 275,
+    "time_vn": "18/12 21:00",
+    "price": 44740.5,
+    "x_sma": 3.3,
+    "kind": "đẩy giá tăng",
+    "bias": 1,
+    "tag": "stopping volume tại đáy"
+   },
+   {
+    "i": 277,
+    "time_vn": "18/12 23:00",
+    "price": 45454.5,
+    "x_sma": 2.1,
+    "kind": "hấp thụ mua (râu trên dài)",
+    "bias": -1,
+    "tag": "buying climax/upthrust tại đỉnh"
+   }
+  ],
+  "M15": [
+   {
+    "i": 204,
+    "time_vn": "18/12 21:45",
+    "price": 44740.5,
+    "x_sma": 5.4,
+    "kind": "hấp thụ mua (râu trên dài)",
+    "bias": -1,
+    "tag": "buying climax/upthrust tại đỉnh"
+   },
+   {
+    "i": 232,
+    "time_vn": "19/12 04:45",
+    "price": 46008.8,
+    "x_sma": 3.2,
+    "kind": "hấp thụ mua (râu trên dài)",
+    "bias": -1,
+    "tag": "buying climax/upthrust tại đỉnh"
+   },
+   {
+    "i": 243,
+    "time_vn": "19/12 07:30",
+    "price": 46192.5,
+    "x_sma": 3.5,
+    "kind": "đẩy giá tăng",
+    "bias": 1,
+    "tag": "stopping volume tại đáy"
+   },
+   {
+    "i": 246,
+    "time_vn": "19/12 08:15",
+    "price": 46790.5,
+    "x_sma": 3.4,
+    "kind": "đẩy giá tăng",
+    "bias": 1,
+    "tag": ""
+   },
+   {
+    "i": 247,
+    "time_vn": "19/12 08:30",
+    "price": 47109.9,
+    "x_sma": 3.2,
+    "kind": "đẩy giá tăng",
+    "bias": 1,
+    "tag": ""
+   },
+   {
+    "i": 271,
+    "time_vn": "19/12 14:30",
+    "price": 47074.1,
+    "x_sma": 3.3,
+    "kind": "hấp thụ mua (râu trên dài)",
+    "bias": -1,
+    "tag": ""
+   }
+  ]
+ },
+ "wyckoff": {
+  "phase": "Trong range sau xu hướng giảm (Phase B) – tích lũy hoặc tái phân phối",
+  "h4_range": [
+   40762.0,
+   51434.9
+  ],
+  "range_width_pct": 23.2,
+  "prior_trend": "giảm",
+  "note": "ước lượng tự động từ D1/H4"
+ },
+ "po3": {
+  "daily_open": 45717.9,
+  "price_vs_open_pct": 3.29,
+  "text": "ngày đang TĂNG (giá trên mở cửa); đã vượt đỉnh phiên Á và giữ trên giá mở cửa → ngày tăng (PO3 tăng nếu đáy ngày đã hình thành) · đã quét: Á H"
+ },
+ "time": {
+  "now_vn": "2026-12-19 21:30",
+  "in_window": "New York KZ",
+  "window_end_vn": "22:00",
+  "window_end_utc": "2026-12-19T15:00:00+00:00",
+  "next_window": {
+   "name": "Phiên sáng (Á)",
+   "start_vn": "07:00",
+   "end_vn": "11:00",
+   "in_min": 569
+  },
+  "silver_bullet_now": null,
+  "macro_now": null,
+  "windows_today_vn": [
+   "New York KZ 19:00–22:00",
+   "Silver Bullet AM 22:00–23:00",
+   "Silver Bullet PM 02:00–03:00",
+   "Phiên sáng (Á) 07:00–11:00",
+   "London KZ 14:00–17:00",
+   "Silver Bullet London 15:00–16:00"
+  ],
+  "opens": {
+   "Mở cửa ngày (07:00 VN)": 45717.9,
+   "NY midnight open": 46887.8,
+   "NY 08:30 open": 47265.3,
+   "Mở cửa tuần": 47570.2,
+   "Mở cửa tháng": 59581.5
+  },
+  "news_upcoming": [],
+  "news_block": [],
+  "no_trade_news": false,
+  "next_big_news": null,
+  "funding_next_vn": "23:00",
+  "funding_in_min": 89,
+  "day_of_week": "Thứ Bảy: cuối tuần: thanh khoản mỏng, hạn chế giao dịch"
+ },
+ "footprint": {
+  "score": -1,
+  "signals": [
+   {
+    "name": "OI 4h",
+    "sign": 0,
+    "text": "OI +0.09%, giá +0.72% → OI ít thay đổi"
+   },
+   {
+    "name": "CVD 4h",
+    "sign": -1,
+    "text": "taker ròng 4h -496 BTC (24h +1,762) → phe bán chủ động áp đảo"
+   },
+   {
+    "name": "Phân kỳ CVD",
+    "sign": -1,
+    "text": "đỉnh M15 cao hơn nhưng CVD thấp hơn: lệnh bán limit hấp thụ ở đỉnh"
+   },
+   {
+    "name": "Funding",
+    "sign": 0,
+    "text": "0.0048%/8h (TB 7 ngày 0.0025%) → funding bình thường"
+   },
+   {
+    "name": "Long/Short",
+    "sign": 1,
+    "text": "top trader (vị thế) 0.94 (+4.5%/24h), đám đông 1.76 (-27.9%/24h) → cá mập tăng vị thế long trong khi đám đông giảm long"
+   },
+   {
+    "name": "Thanh lý",
+    "sign": 0,
+    "text": "6h: long bị thanh lý 12.2 BTC, short 11.3 BTC"
+   },
+   {
+    "name": "Coinbase premium",
+    "sign": 0,
+    "text": "+0.020% (TB 24h -0.042%) → trung tính"
+   }
+  ],
+  "info": {
+   "oi": {
+    "1h": {
+     "d_price_pct": -0.05,
+     "d_oi_pct": 0.18,
+     "regime": "OI ít thay đổi",
+     "sign": 0
+    },
+    "4h": {
+     "d_price_pct": 0.72,
+     "d_oi_pct": 0.09,
+     "regime": "OI ít thay đổi",
+     "sign": 0
+    },
+    "24h": {
+     "d_price_pct": 6.88,
+     "d_oi_pct": 1.84,
+     "regime": "giá↑ OI↑: long mới vào, tiền mới đẩy giá",
+     "sign": 1
+    }
+   },
+   "oi_btc_now": 32562.0,
+   "taker": {
+    "delta_4h_btc": -495.8,
+    "delta_24h_btc": 1761.8,
+    "buy_ratio_4h": 0.479
+   },
+   "cvd_divergence": {
+    "type": "bearish",
+    "i": [
+     293,
+     296
+    ],
+    "text": "đỉnh M15 cao hơn nhưng CVD thấp hơn: lệnh bán limit hấp thụ ở đỉnh"
+   },
+   "whale_market_orders_5m": [
+    {
+     "time_vn": "19/12 15:30",
+     "delta_btc": -162.1,
+     "x_median": 4.0
+    },
+    {
+     "time_vn": "19/12 15:45",
+     "delta_btc": 201.5,
+     "x_median": 5.0
+    },
+    {
+     "time_vn": "19/12 15:50",
+     "delta_btc": -344.9,
+     "x_median": 8.5
+    },
+    {
+     "time_vn": "19/12 17:55",
+     "delta_btc": 217.3,
+     "x_median": 5.4
+    },
+    {
+     "time_vn": "19/12 20:05",
+     "delta_btc": 315.6,
+     "x_median": 7.8
+    },
+    {
+     "time_vn": "19/12 20:30",
+     "delta_btc": -232.5,
+     "x_median": 5.7
+    }
+   ],
+   "funding": {
+    "rate_pct": 0.0048,
+    "avg7d_pct": 0.0025
+   },
+   "long_short": {
+    "top_trader_pos": 0.936,
+    "top_trader_pos_24h_chg_pct": 4.5,
+    "all_accounts": 1.758,
+    "all_accounts_24h_chg_pct": -27.9,
+    "top_trader_acc": 1.498
+   },
+   "liquidations": {
+    "covers_hours": 23.2,
+    "1h": {
+     "long_btc": 0.0,
+     "short_btc": 0.0
+    },
+    "4h": {
+     "long_btc": 0.0,
+     "short_btc": 11.3
+    },
+    "24h": {
+     "long_btc": 142.6,
+     "short_btc": 358.1
+    },
+    "largest": [
+     {
+      "time_vn": "19/12 07:34",
+      "px": 46315.1,
+      "btc": 13.21,
+      "pos": "short"
+     },
+     {
+      "time_vn": "18/12 21:52",
+      "px": 44919.6,
+      "btc": 10.0,
+      "pos": "long"
+     },
+     {
+      "time_vn": "18/12 22:25",
+      "px": 45253.9,
+      "btc": 10.0,
+      "pos": "short"
+     },
+     {
+      "time_vn": "18/12 23:28",
+      "px": 45675.4,
+      "btc": 10.0,
+      "pos": "short"
+     },
+     {
+      "time_vn": "19/12 08:29",
+      "px": 46923.8,
+      "btc": 10.0,
+      "pos": "short"
+     }
+    ],
+    "clusters": [
+     {
+      "price_bin": 45600,
+      "pos": "short",
+      "btc": 31.0
+     },
+     {
+      "price_bin": 47200,
+      "pos": "short",
+      "btc": 25.6
+     },
+     {
+      "price_bin": 46900,
+      "pos": "short",
+      "btc": 25.4
+     },
+     {
+      "price_bin": 47100,
+      "pos": "short",
+      "btc": 23.8
+     }
+    ]
+   },
+   "orderbook": {
+    "mid": 47234.1,
+    "bid_walls": [
+     [
+      47150.0,
+      192.2
+     ],
+     [
+      47100.0,
+      155.1
+     ],
+     [
+      47000.0,
+      125.0
+     ]
+    ],
+    "ask_walls": [
+     [
+      47550.0,
+      284.3
+     ],
+     [
+      47650.0,
+      230.3
+     ],
+     [
+      47300.0,
+      182.4
+     ]
+    ],
+    "imbalance_0_5pct": 0.501,
+    "depth_pct": [
+     -1.54,
+     1.44
+    ]
+   },
+   "coinbase_premium": {
+    "now_pct": 0.02,
+    "avg24h_pct": -0.042
+   }
+  }
+ },
+ "atr_h1": 373.3,
+ "atr_m5": 70.6,
+ "funding_rate": 4.79056474179e-05,
+ "open_interest_btc": 32568.646400000107,
+ "signal": null,
+ "capital_assumed": 1000,
+ "m15_trend": "up",
+ "m15_range": [
+  46833.3,
+  47355.7,
+  47094.5
+ ],
+ "m15_setup": null,
+ "m15_checklist": null,
+ "m15_last_events": [
+  {
+   "type": "BOS",
+   "dir": "up",
+   "level": 47217.4,
+   "from": 264,
+   "to": 272
+  },
+  {
+   "type": "CHoCH",
+   "dir": "down",
+   "level": 47038.9,
+   "from": 272,
+   "to": 276
+  },
+  {
+   "type": "CHoCH",
+   "dir": "up",
+   "level": 47076.9,
+   "from": 279,
+   "to": 284
+  }
+ ],
+ "plan_tracking": [
+  {
+   "created_vn": "18/12 21:35",
+   "dir": "SHORT",
+   "entry": 44444.4,
+   "sl": 44690.7,
+   "tp1": 43951.7,
+   "tp2": null,
+   "window": "New York KZ",
+   "status": "THUA: chạm SL",
+   "at_vn": "18/12 21:40"
+  },
+  {
+   "created_vn": "18/12 21:45",
+   "dir": "SHORT",
+   "entry": 45100.3,
+   "sl": 45347.2,
+   "tp1": 44606.7,
+   "tp2": null,
+   "window": "New York KZ",
+   "status": "ĐẠT TP1 rồi quay về SL",
+   "at_vn": "18/12 22:25"
+  },
+  {
+   "created_vn": "18/12 21:50",
+   "dir": "SHORT",
+   "entry": 45573.7,
+   "sl": 45912.1,
+   "tp1": 44897.0,
+   "tp2": null,
+   "window": "New York KZ",
+   "status": "HẾT HẠN: không khớp trong phiên",
+   "at_vn": "18/12 22:00"
+  },
+  {
+   "created_vn": "19/12 10:16",
+   "dir": "SHORT",
+   "entry": 46839.6,
+   "sl": 47426.9,
+   "tp1": 45664.9,
+   "tp2": 43806.0,
+   "window": "Phiên sáng (Á)",
+   "status": "THUA: chạm SL",
+   "at_vn": "19/12 15:05"
+  },
+  {
+   "created_vn": "19/12 16:35",
+   "dir": "SHORT",
+   "entry": 47191.1,
+   "sl": 47365.9,
+   "tp1": 46841.4,
+   "tp2": 45690.0,
+   "window": "London KZ",
+   "status": "HẾT HẠN: không khớp trong phiên",
+   "at_vn": "19/12 17:00"
+  },
+  {
+   "created_vn": "19/12 20:45",
+   "dir": "SHORT",
+   "entry": 47221.0,
+   "sl": 47348.9,
+   "tp1": 46965.3,
+   "tp2": 46833.3,
+   "window": "New York KZ",
+   "status": "THUA: chạm SL",
+   "at_vn": "19/12 20:50"
+  }
+ ],
+ "conclusion": "CHỜ",
+ "chart_errors": []
+}
