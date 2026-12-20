@@ -27,6 +27,7 @@ PREP_PCT = 0.3
 HARD_TEXT = {
     "d1_direction": "ngược hướng D1", "rr_tp2_ge_2": "R:R TP2 < 2",
     "risk_lt_1_2pct": "risk ≥ 1,2% (SL quá xa)", "not_chased": "đuổi giá", "no_big_news_30m": "trong ±30 phút tin lớn",
+    "h4_with_d1": "H4 ngược hướng D1",
 }
 
 
@@ -65,10 +66,11 @@ def build_alerts(s, state):
                + (f"Lý do chưa hợp lệ: {', '.join(bad)}\n" if bad else "")
                + f"Mẫu: {st.get('note', '')}\nHĐ 2%: {st.get('contracts_2pct')} · 5%: {st.get('contracts_5pct')}")
         alerts.append((setup_key(st), txt, True))
-    elif st and st.get("kind") == "plan":
-        txt = (f"{head}\nLỆNH CHỜ {st['dir']} M15 (limit, chưa vào lệnh)\n{levels(st)}\n"
+    elif st and st.get("kind") == "plan" and st.get("loggable", True):
+        txt = (f"{head}\nLỆNH CHỜ {st['dir']} M15 (chờ xác nhận, chưa vào lệnh)\n{levels(st)}\n"
                f"Chỉ khớp trong phiên ({win or 'phiên kế tiếp'}), hủy nếu hết phiên chưa khớp.\n"
-               f"HĐ 2%: {st.get('contracts_2pct')} · 5%: {st.get('contracts_5pct')}")
+               + (f"Kích hoạt: {st['trigger']}\n" if st.get("trigger") else "")
+               + f"HĐ 2%: {st.get('contracts_2pct')} · 5%: {st.get('contracts_5pct')}")
         alerts.append((setup_key(st), txt, True))
 
     for p in s.get("plan_tracking") or []:

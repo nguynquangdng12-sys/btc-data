@@ -29,8 +29,36 @@ TF_NAMES = ["D1", "H4", "H1", "M15", "M5"]
 # ---------------------------------------------------------------- khung nhỏ: điểm vào
 
 
-def ltf_plan(df, bias, liq, eqh, eql, capital, kz, n_sw=2, tf="M15"):
-    """Tìm điểm vào trên khung nhỏ: tín hiệu đang có (live) hoặc lệnh chờ (plan) tại POI gần nhất."""
+MAX_RISK = 0.012      # risk tối đa 1,2% giá (SL trước giá thanh lý 60x)
+LIQ_PAD = 0.0015      # SL phải nằm sau mức thanh khoản lộ (EQH/EQL, PDH/PDL, đỉnh/đáy phiên) ít nhất 0,15%
+ROUND_STEP = 500      # tránh đặt SL ngay số tròn
+
+
+def protect_sl(entry, sl, bias, liq, eqh, eql):
+    """Dời SL ra sau các mức thanh khoản lộ nằm sát/ngoài SL và tránh số tròn."""
+    if bias == "down":
+        lv = sorted([q["price"] for q in liq if q["side"] == "H" and not q["swept"]] + [x["price"] for x in eqh])
+        for p in lv:
+            if entry < p and sl < p * (1 + LIQ_PAD) and p <= sl * (1 + 0.0025):
+                sl = p * (1 + LIQ_PAD)
+        r = round(sl / ROUND_STEP) * ROUND_STEP
+        if abs(sl - r) / sl < 0.0005:
+            sl = max(sl, r) * 1.001
+    else:
+        lv = sorted([q["price"] for q in liq if q["side"] == "L" and not q["swept"]] + [x["price"] for x in eql], reverse=True)
+        for p in lv:
+            if entry > p and sl > p * (1 - LIQ_PAD) and p >= sl * (1 - 0.0025):
+                sl = p * (1 - LIQ_PAD)
+        r = round(sl / ROUND_STEP) * ROUND_STEP
+        if abs(sl - r) / sl < 0.0005:
+            sl = min(sl, r) * 0.999
+    return sl
+
+
+def ltf_plan(df, bias, liq, eqh, eql, capital, kz, n_sw=2, tf="M15", atr_h1=0.0):
+    """Tìm điểm vào trên khung nhỏ: tín hiệu đang có (live) hoặc lệnh chờ (plan) tại POI gần nhất.
+    SL tối thiểu = max(1 ATR khung nhỏ, 0,5 ATR H1, 0,25% giá) và luôn nằm sau thanh khoản lộ.
+    Tín hiệu có risk ≥ 1,2% giá bị loại ngay (không tạo, không ghi lịch sử)."""
     sw = swings(df, n_sw)
     ev, trend = structure(df, sw, n_sw)
     fv = fvgs(df, 0.0003)
@@ -51,11 +79,12 @@ def ltf_plan(df, bias, liq, eqh, eql, capital, kz, n_sw=2, tf="M15"):
                     [x["price"] for x in eqh if x["price"] > price])
 
     def build(kind, entry, sl, note, poi):
-        min_risk = max(a, 0.0025 * entry)  # SL tối thiểu: 1 ATR và 0,25% giá
+        min_risk = max(a, 0.5 * atr_h1, 0.0025 * entry)  # SL tối thiểu: 1 ATR khung nhỏ, 0,5 ATR H1, 0,25% giá
         if abs(entry - sl) < min_risk:
             sl = entry + min_risk if bias == "down" else entry - min_risk
+        sl = protect_sl(entry, sl, bias, liq, eqh, eql)
         risk = abs(entry - sl)
-        if risk <= 0:
+        if risk <= 0 or risk / entry >= MAX_RISK:
             return None
         tp1 = entry - 2 * risk if bias == "down" else entry + 2 * risk
         cands = [t for t in tg if abs(t - entry) >= 2 * risk and ((t < entry) if bias == "down" else (t > entry))]
@@ -63,7 +92,7 @@ def ltf_plan(df, bias, liq, eqh, eql, capital, kz, n_sw=2, tf="M15"):
         return {"kind": kind, "dir": "SHORT" if bias == "down" else "LONG", "entry": round(entry, 1), "sl": round(sl, 1),
                 "tp1": round(tp1, 1), "tp2": round(tp2, 1) if tp2 else None,
                 "rr_tp2": round(abs(tp2 - entry) / risk, 2) if tp2 else None,
-                "risk_pct_price": round(risk / entry * 100, 3), "sl_before_liq_60x": risk / entry < 0.012,
+                "risk_pct_price": round(risk / entry * 100, 3), "sl_before_liq_60x": risk / entry < MAX_RISK,
                 "size_btc_2pct": round(capital * 0.02 / risk, 4), "size_btc_5pct": round(capital * 0.05 / risk, 4),
                 "contracts_2pct": int(capital * 0.02 / risk / 0.01), "contracts_5pct": int(capital * 0.05 / risk / 0.01),
                 "note": note, "poi": poi, "in_killzone": kz, "dist_pct": round(abs(entry - price) / price * 100, 2)}
@@ -120,6 +149,11 @@ def ltf_plan(df, bias, liq, eqh, eql, capital, kz, n_sw=2, tf="M15"):
         st = build("plan", entry, sl, f"lệnh chờ tại {best['src']} {tf} trong vùng " + ("premium" if bias == "down" else "discount"),
                    [round(best["bot"], 1), round(best["top"], 1)])
         if st:
+            edge = best["bot"] if bias == "down" else best["top"]
+            st["confirm_level"] = round(edge, 1)
+            st["trigger"] = (f"giá chạm {st['entry']:,.1f} rồi nến M15 đóng {'dưới' if bias == 'down' else 'trên'} "
+                             f"{edge:,.1f} (từ chối vùng) → vào market ở giá đóng nến, giữ SL {st['sl']:,.1f}; "
+                             f"SL bị chạm trước khi xác nhận → bỏ lệnh")
             st["valid"] = False
             st["ok_rr"] = (st["rr_tp2"] or 0) >= 2
             st["poi_i"] = best["i"]
@@ -201,72 +235,129 @@ def po3(now, d1, m5, liq, opens):
 # ---------------------------------------------------------------- theo dõi lệnh chờ
 
 
-def track_plans(hist, setup, now, m5, m15, trend_d1, tctx):
+PENDING = ("CHỜ KHỚP", "ĐÃ CHẠM VÙNG", "ĐÃ KHỚP", "ĐẠT TP1 (2R), đang chờ TP2")
+
+
+def _eval_plan(h, now, m5, m15, h1, trend_d1):
+    """Trạng thái một lệnh trong lịch sử. Trả về (status, thời điểm, R, entry thực tế).
+    Lệnh chờ v2 (kind plan): khớp chỉ khi chạm entry RỒI nến M15 đóng qua confirm_level (xác nhận từ chối vùng);
+    vào ở giá đóng nến đó, TP1 tính lại = 2R theo entry thực tế. Thống kê R: TP1 = +2R (chốt ở TP1), SL = −1R."""
+    t0 = datetime.fromisoformat(h["created_utc"])
+    short = h["dir"] == "SHORT"
+    exp = datetime.fromisoformat(h["expire_utc"])
+    beg = datetime.fromisoformat(h.get("start_utc") or h["created_utc"])
+    src = m5 if t0 >= m5["dt"].iloc[0] else (m15 if t0 >= m15["dt"].iloc[0] else h1)
+    step = max(int(src["dt"].diff().median().total_seconds() // 60), 1) if len(src) > 1 else 15
+    bars = src[(src["dt"] >= t0) & (src["dt"] + pd.Timedelta(minutes=step) <= now)]
+    entry, sl, tp1 = h["entry"], h["sl"], h["tp1"]
+    hit_sl = (lambda r: r.high >= sl) if short else (lambda r: r.low <= sl)
+    touch = (lambda r: r.high >= entry) if short else (lambda r: r.low <= entry)
+    t_fill, touched = None, None
+    confirm = h.get("v") == 2 and h.get("kind") == "plan" and h.get("confirm_level")
+    q15 = m15[(m15["dt"] >= t0) & (m15["dt"] + pd.Timedelta(minutes=15) <= now)] if confirm else None
+    for r in bars.itertuples():
+        if r.dt >= exp:
+            break
+        if touched is None and touch(r):
+            touched = r.dt
+            if r.dt < beg:
+                return "BỎ: giá chạm entry trước giờ phiên (không vào lệnh)", r.dt, None, None
+            if not confirm:
+                t_fill = r.dt
+                if hit_sl(r):
+                    return "THUA: chạm SL", r.dt, -1.0, entry
+                break
+        if touched is not None and confirm:
+            if hit_sl(r):
+                return "HỦY: chạm SL trước khi xác nhận (không vào lệnh)", r.dt, None, None
+            if q15 is not None:   # xác nhận theo nến M15 đã đóng tính tới hết nến hiện tại
+                bar_end = r.dt + pd.Timedelta(minutes=step)
+                c15 = q15[(q15["dt"] + pd.Timedelta(minutes=15) <= bar_end) & (q15["dt"] >= touched.floor("15min"))]
+                c15 = c15[(c15["close"] < h["confirm_level"]) if short else (c15["close"] > h["confirm_level"])]
+                if len(c15):
+                    e2 = float(c15["close"].iloc[0])
+                    risk = abs(sl - e2)
+                    if (short and e2 >= sl) or (not short and e2 <= sl) or risk <= 0:
+                        return "HỦY: không còn hợp lệ", r.dt, None, None
+                    entry = e2
+                    tp1 = e2 - 2 * risk if short else e2 + 2 * risk
+                    t_fill = c15["dt"].iloc[0] + pd.Timedelta(minutes=15)
+                    break
+    if t_fill is None:
+        if touched is not None and confirm and now <= exp:
+            return "ĐÃ CHẠM VÙNG, chờ xác nhận M15", touched, None, None
+        if now > exp:
+            return "HẾT HẠN: không khớp trong phiên", exp, None, None
+        if trend_d1 != h["d1"]:
+            return "HỦY: D1 đổi hướng", None, None, None
+        return "CHỜ KHỚP" + (f" (chỉ vào trong {h.get('window')})" if now < beg else ""), None, None, None
+    after = bars[bars["dt"] >= t_fill]
+    tp1_hit = False
+    st, t_ev, rr = "ĐÃ KHỚP, đang chạy", t_fill, None
+    for r in after.itertuples():
+        if hit_sl(r):
+            return ("ĐẠT TP1 rồi quay về SL" if tp1_hit else "THUA: chạm SL"), r.dt, (2.0 if tp1_hit else -1.0), entry
+        if h["tp2"] and (r.low <= h["tp2"] if short else r.high >= h["tp2"]):
+            return "THẮNG: đạt TP2", r.dt, 2.0, entry
+        if not tp1_hit and (r.low <= tp1 if short else r.high >= tp1):
+            tp1_hit = True
+            st, t_ev, rr = "ĐẠT TP1 (2R), đang chờ TP2", r.dt, 2.0
+    return st, t_ev, rr, entry
+
+
+def track_plans(hist, setup, now, m5, m15, h1, trend_d1, tctx):
     hist = [h for h in (hist or []) if isinstance(h, dict)]
     if setup:
-        dup = [h for h in hist if h["dir"] == setup["dir"] and abs(h["entry"] / setup["entry"] - 1) < 0.0006
-               and abs(h["sl"] / setup["sl"] - 1) < 0.0012 and
-               (now - datetime.fromisoformat(h["created_utc"])).total_seconds() < 24 * 3600]
+        win_now = tctx["in_window"]
+        dup = [h for h in hist if h["dir"] == setup["dir"] and (
+            (abs(h["entry"] / setup["entry"] - 1) < 0.0006 and abs(h["sl"] / setup["sl"] - 1) < 0.0012 and
+             (now - datetime.fromisoformat(h["created_utc"])).total_seconds() < 24 * 3600) or
+            # gộp tín hiệu trùng: cùng hướng, cùng phiên, entry lệch < 0,3% và lệnh cũ chưa kết thúc
+            (h.get("v") == 2 and datetime.fromisoformat(h["expire_utc"]) > now and
+             abs(h["entry"] / setup["entry"] - 1) < 0.003 and not h.get("final")))]
         if not dup:
-            if tctx["in_window"]:
-                exp, win, beg = tctx["window_end_utc"], tctx["in_window"], now.isoformat()
+            if win_now:
+                exp, win, beg = tctx["window_end_utc"], win_now, now.isoformat()
             elif tctx["next_window"]:
                 nw = next(x for x in tctx["_intervals"] if x["kind"] == "kz" and x["start"] > now)
                 exp, win, beg = nw["end"].isoformat(), nw["name"], nw["start"].isoformat()
             else:
                 exp, win, beg = (now + timedelta(hours=4)).isoformat(), None, now.isoformat()
-            hist.append({"created_utc": now.isoformat(), "created_vn": now.astimezone(VN).strftime("%d/%m %H:%M"),
+            hist.append({"v": 2, "created_utc": now.isoformat(), "created_vn": now.astimezone(VN).strftime("%d/%m %H:%M"),
                          "dir": setup["dir"], "kind": setup["kind"], "entry": setup["entry"], "sl": setup["sl"],
-                         "tp1": setup["tp1"], "tp2": setup["tp2"], "window": win, "start_utc": beg, "expire_utc": exp,
-                         "d1": trend_d1})
-    hist = hist[-60:]
+                         "tp1": setup["tp1"], "tp2": setup["tp2"], "confirm_level": setup.get("confirm_level"),
+                         "window": win, "start_utc": beg, "expire_utc": exp, "d1": trend_d1})
+    hist = hist[-300:]
     out = []
     for h in hist:
         t0 = datetime.fromisoformat(h["created_utc"])
-        if (now - t0).total_seconds() > 36 * 3600:
-            continue
-        short = h["dir"] == "SHORT"
-        bars = m5[m5["dt"] >= t0] if t0 >= m5["dt"].iloc[0] else m15[m15["dt"] >= t0]
-        q15 = m15[(m15["dt"] >= t0) & (m15["dt"] + pd.Timedelta(minutes=15) <= now)]
-        inval = q15[(q15["close"] > h["sl"]) if short else (q15["close"] < h["sl"])]
-        t_inval = inval["dt"].iloc[0] + pd.Timedelta(minutes=15) if len(inval) else None
-        fill = bars[(bars["high"] >= h["entry"]) if short else (bars["low"] <= h["entry"])]
-        t_fill = fill["dt"].iloc[0] if len(fill) else None
-        exp = datetime.fromisoformat(h["expire_utc"])
-        beg = datetime.fromisoformat(h.get("start_utc") or h["created_utc"])
-        st, t_ev = "CHỜ KHỚP" + (f" (chỉ vào trong {h.get('window')})" if now < beg else ""), None
-        if t_fill is None or (t_inval is not None and t_inval <= t_fill):
-            if t_inval is not None:
-                st, t_ev = "HỦY: giá đóng M15 vượt SL trước khi khớp", t_inval
-            elif now > exp:
-                st, t_ev = "HẾT HẠN: không khớp trong phiên", exp
-            elif trend_d1 != h["d1"]:
-                st = "HỦY: D1 đổi hướng"
-        elif t_fill > exp:
-            st, t_ev = "HẾT HẠN: không khớp trong phiên", exp
-        elif t_fill < beg:
-            st, t_ev = "BỎ: giá chạm entry trước giờ phiên (không vào lệnh)", t_fill
+        if h.get("final"):
+            st, at, rr, ef = h["final"]["status"], h["final"].get("at_vn"), h["final"].get("r"), h["final"].get("entry_fill")
         else:
-            after = bars[bars["dt"] >= t_fill]
-            st, t_ev = "ĐÃ KHỚP, đang chạy", t_fill
-            tp1_hit = False
-            for r in after.itertuples():
-                hit_sl = r.high >= h["sl"] if short else r.low <= h["sl"]
-                hit_tp1 = r.low <= h["tp1"] if short else r.high >= h["tp1"]
-                hit_tp2 = h["tp2"] and (r.low <= h["tp2"] if short else r.high >= h["tp2"])
-                if hit_sl:
-                    st, t_ev = ("ĐẠT TP1 rồi quay về SL" if tp1_hit else "THUA: chạm SL"), r.dt
-                    break
-                if hit_tp2:
-                    st, t_ev = "THẮNG: đạt TP2", r.dt
-                    break
-                if hit_tp1 and not tp1_hit:
-                    tp1_hit = True
-                    st, t_ev = "ĐẠT TP1 (2R), đang chờ TP2", r.dt
-        out.append({"created_vn": h["created_vn"], "dir": h["dir"], "entry": h["entry"], "sl": h["sl"], "tp1": h["tp1"],
-                    "tp2": h["tp2"], "window": h.get("window"), "status": st,
-                    "at_vn": t_ev.astimezone(VN).strftime("%d/%m %H:%M") if t_ev is not None else None})
-    return hist, out[-6:]
+            if t0 < h1["dt"].iloc[0]:
+                continue
+            st, t_ev, rr, ef = _eval_plan(h, now, m5, m15, h1, trend_d1)
+            at = t_ev.astimezone(VN).strftime("%d/%m %H:%M") if t_ev is not None else None
+            if h.get("v") == 2 and not st.startswith(PENDING):
+                h["final"] = {"status": st, "at_vn": at, "r": rr, "entry_fill": ef}
+        h["_status"], h["_r"] = st, rr
+        if (now - t0).total_seconds() <= 36 * 3600:
+            out.append({"created_vn": h["created_vn"], "dir": h["dir"], "kind": h.get("kind"), "entry": h["entry"],
+                        "entry_fill": ef, "sl": h["sl"], "tp1": h["tp1"], "tp2": h["tp2"],
+                        "confirm_level": h.get("confirm_level"), "window": h.get("window"), "status": st, "at_vn": at})
+    # Thống kê các lệnh theo quy tắc mới (v2) — giả định chốt toàn bộ ở TP1 (+2R), SL = −1R
+    v2 = [h for h in hist if h.get("v") == 2]
+    closed = [h for h in v2 if h.get("_r") is not None and not str(h.get("_status")).startswith(PENDING)]
+    wins = [h for h in closed if h["_r"] > 0]
+    stats = {"rules": "v2 (H4 cùng D1, SL ≥ 0,5 ATR H1 + sau thanh khoản, xác nhận M15, gộp trùng)",
+             "signals": len(v2), "closed": len(closed), "wins": len(wins), "losses": len(closed) - len(wins),
+             "win_rate_pct": round(len(wins) / len(closed) * 100, 1) if closed else None,
+             "sum_r": round(sum(h["_r"] for h in closed), 2),
+             "no_fill": sum(1 for h in v2 if str(h.get("_status", "")).startswith(("HẾT HẠN", "HỦY", "BỎ"))),
+             "assumption": "chốt hết ở TP1 = +2R, SL = −1R, chưa tính phí"}
+    for h in hist:
+        h.pop("_status", None); h.pop("_r", None)
+    return hist, out[-6:], stats
 
 
 # ---------------------------------------------------------------- phân tích chính
@@ -379,7 +470,7 @@ def analyze(capital, now, hist):
     # ---- Thời gian & dòng tiền
     tctx = timectx.context(now, cal, m5, m15, d1)
     kz = tctx["in_window"]
-    m15_res = ltf_plan(m15, trend_d1, liq, eqh, eql, capital, kz, 2, "M15")
+    m15_res = ltf_plan(m15, trend_d1, liq, eqh, eql, capital, kz, 2, "M15", atr_h1)
     fl = flowctx.analyze_flow(flow, m15, h1, m15_res["sw"], now)
 
     # ---- Vùng H1 (điểm tự động tối đa 7; vĩ mô +1/0/−1 do người phân tích cộng)
@@ -434,7 +525,7 @@ def analyze(capital, now, hist):
 
     # ---- Tín hiệu M5 (tham khảo)
     signal = None
-    m5_res = ltf_plan(m5, bias, liq, eqh, eql, capital, kz, 2, "M5")
+    m5_res = ltf_plan(m5, bias, liq, eqh, eql, capital, kz, 2, "M5", atr_h1)
     if m5_res["setup"] and m5_res["setup"]["kind"] == "live":
         signal = m5_res["setup"]
 
@@ -470,11 +561,16 @@ def analyze(capital, now, hist):
         hard = {
             "d1_direction": True, "rr_tp2_ge_2": (st["rr_tp2"] or 0) >= 2, "risk_lt_1_2pct": st["sl_before_liq_60x"],
             "not_chased": not st.get("chased", False), "no_big_news_30m": not tctx["no_trade_news"],
+            "h4_with_d1": trend_h4 == trend_d1,
         }
+        if not hard["h4_with_d1"]:
+            st["valid"] = False
+        # chỉ ghi lịch sử / theo dõi các lệnh đạt quy tắc cứng về cấu trúc (H4 cùng D1, R:R, risk)
+        st["loggable"] = bool(hard["h4_with_d1"] and hard["rr_tp2_ge_2"] and hard["risk_lt_1_2pct"])
         checklist = {"passed": sum(1 for v in checks.values() if v["ok"]), "total": len(checks), "checks": checks,
                      "hard_rules": hard, "hard_ok": all(hard.values())}
 
-    hist, tracking = track_plans(hist, st, now, m5, m15, trend_d1, tctx)
+    hist, tracking, stats = track_plans(hist, st if (st and st.get("loggable")) else None, now, m5, m15, h1, trend_d1, tctx)
 
     summary = {
         "time_vn": now_vn.strftime("%Y-%m-%d %H:%M"), "source": meta.get("source"), "data_updated_utc": meta.get("updated_utc"),
@@ -496,7 +592,8 @@ def analyze(capital, now, hist):
         "open_interest_btc": (flow.get("oi_now") or {}).get("oi_btc", meta.get("open_interest_btc")),
         "signal": signal, "capital_assumed": capital,
         "m15_trend": m15_res["trend"], "m15_range": m15_res.get("range"), "m15_setup": st, "m15_checklist": checklist,
-        "m15_last_events": m15_res["ev"][-3:], "plan_tracking": tracking,
+        "m15_last_events": m15_res["ev"][-3:], "plan_tracking": tracking, "plan_stats": stats,
+        "h4_trend": trend_h4, "h4_with_d1": trend_h4 == trend_d1,
     }
     ctx = dict(d1=d1, h4=h4, h1=h1, m15=m15, m5=m5, e1h=e1h, e15=e15, sw_d1=sw_d1, ev_d1=ev_d1, sw_h4=sw_h4, ev_h4=ev_h4,
                sw_h1=sw_h1, ev_h1=ev_h1, fv_h1=fv_h1, ob_h1=ob_h1, kv_h1=kv_h1, kv_h4=kv_h4, sp_h1=sp_h1, liq=liq,
@@ -508,6 +605,8 @@ def analyze(capital, now, hist):
 
 def conclusion(s):
     st, sg = s["m15_setup"], s["signal"]
+    if st and not s.get("h4_with_d1", True):
+        return "CHỜ (H4 ngược D1)"
     if st and st["kind"] == "live":
         return f"TÍN HIỆU {st['dir']} M15" + ("" if st.get("valid") else " (CHƯA HỢP LỆ)")
     if st and st["kind"] == "plan":
