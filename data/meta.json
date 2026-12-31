@@ -1,9 +1,9 @@
 {
  "source": "OKX BTC-USDT-SWAP",
- "updated_utc": "2026-12-31T14:50:27Z",
- "last_close": 50751.8,
+ "updated_utc": "2026-12-31T18:56:53Z",
+ "last_close": 49123.1,
  "errors_before_success": [],
  "funding_rate": 0.0001,
- "next_funding_time": 1798732800000,
- "open_interest_btc": 35667.69950000014
+ "next_funding_time": 1798761600000,
+ "open_interest_btc": 34476.58400000013
 }
